@@ -1,3 +1,10 @@
+/* ==========================================================================
+   Esaldiak Oihukatu — sistema de diseño
+   Color: crudo (fondo) · oxblood (marca) · tinta (texto) · piedra · línea
+   Tipo: display Archivo Black (titulares y navegación) + Lora (frases y texto)
+   Firma: el corte diagonal del logo (galería y banda de Instagram)
+   ========================================================================== */
+
 :root {
   --crudo: #F4F1F0;
   --oxblood: #8C1C13;
@@ -8,6 +15,7 @@
   --display: 'Archivo Black', Impact, 'Arial Black', sans-serif;
   --serif: 'Lora', Georgia, 'Times New Roman', serif;
 
+  /* Ajustes de la display: Archivo Black es ancha, así que los tamaños se escalan */
   --escala: 0.74;
   --track: -0.01em;
 
@@ -97,7 +105,7 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
   letter-spacing: var(--track);
   text-transform: uppercase;
 }
-@media (min-width: 760px) { .marca__nombre { display: inline; } }
+@media (min-width: 980px) { .marca__nombre { display: inline; } }
 
 .nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
 .nav a {
@@ -109,6 +117,16 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
   border-bottom: 3px solid transparent;
 }
 .nav a:hover { border-bottom-color: var(--linea); }
+@media (max-width: 480px) { .nav { gap: 0.25rem 1rem; } }
+@media (max-width: 400px) {
+  .nav { gap: 0.25rem 0.75rem; }
+  .nav a {
+    font-size: calc(1.15rem * var(--escala));
+    padding: 0.6rem 0;        /* mantiene la zona táctil en 44px */
+    min-width: 44px;
+    text-align: center;
+  }
+}
 .nav a[aria-current="page"] { border-bottom-color: var(--oxblood); }
 
 .idioma { display: flex; gap: 0.25rem; }
@@ -127,6 +145,19 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
   border-color: var(--tinta);
   background: var(--tinta);
   color: var(--crudo);
+}
+
+/* Móvil: logo + idiomas en la primera fila, menú en la segunda */
+@media (max-width: 679px) {
+  .cabecera__in {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "marca idioma" "nav nav";
+    gap: 0.5rem 1rem;
+  }
+  .marca { grid-area: marca; }
+  .idioma { grid-area: idioma; }
+  .nav { grid-area: nav; justify-content: space-between; }
 }
 
 /* ---------- Estructura ---------- */
@@ -172,6 +203,9 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
   letter-spacing: var(--track);
   text-decoration: none;
   border-bottom: 3px solid var(--oxblood);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding-block: 0.25rem;
 }
 .enlace-display:hover { background: var(--oxblood); color: var(--crudo); }
@@ -210,7 +244,12 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
 .estado { margin: 0 0 1.5rem; min-height: 1.65em; }
 .estado--error { color: var(--oxblood); }
 
-.pieza__marco { position: relative; }
+.pieza__marco {
+  position: relative;
+  --corte-izq: 66%;   /* altura del borde inclinado a la izquierda del panel */
+  --corte-der: 56%;   /* ...y a la derecha */
+  --filete: 4px;      /* filete crudo sobre el borde: se ve sobre cualquier pieza */
+}
 
 .pieza__ver {
   position: relative;
@@ -234,19 +273,27 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
   justify-content: flex-end;
   gap: 0.6rem;
   padding: 1rem;
-  background: var(--oxblood);
+  background: var(--crudo);          /* solo asoma como filete en el borde */
   color: var(--crudo);
   clip-path: polygon(0 100%, 100% 100%, 100% 100%, 0 100%);
   transition: clip-path 0.38s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.pieza__corte::before {              /* la cara roja del panel */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--oxblood);
+  clip-path: polygon(0 var(--corte-izq), 100% var(--corte-der), 100% 100%, 0 100%);
+}
 .pieza__marco.is-open .pieza__corte {
-  clip-path: polygon(0 56%, 100% 42%, 100% 100%, 0 100%);
+  clip-path: polygon(0 calc(var(--corte-izq) - var(--filete)), 100% calc(var(--corte-der) - var(--filete)), 100% 100%, 0 100%);
 }
 @media (hover: hover) {
   .pieza__ver { cursor: default; }
   .pieza__marco:hover .pieza__corte,
   .pieza__marco:focus-within .pieza__corte {
-    clip-path: polygon(0 56%, 100% 42%, 100% 100%, 0 100%);
+    clip-path: polygon(0 calc(var(--corte-izq) - var(--filete)), 100% calc(var(--corte-der) - var(--filete)), 100% 100%, 0 100%);
   }
 }
 
@@ -281,7 +328,15 @@ h2 { font-size: calc(clamp(2rem, 5vw, 3.25rem) * var(--escala)); }
 .banda :focus-visible { outline-color: var(--crudo); }
 
 .pieza__pie { padding-top: 0.75rem; }
-.pieza__titulo { margin: 0; font-weight: 500; font-size: 1.125rem; line-height: 1.35; }
+.pieza__titulo {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
+}
 .pieza__meta {
   display: flex;
   flex-wrap: wrap;
